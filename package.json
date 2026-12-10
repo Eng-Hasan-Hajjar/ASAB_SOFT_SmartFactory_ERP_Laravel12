@@ -1,0 +1,21 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "devDependencies": {
+        "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+        "@fontsource/inter": "^5.3.1",
+        "@tailwindcss/vite": "^4.0.0",
+        "alpinejs": "^3.17.6",
+        "axios": "^1.11.0",
+        "concurrently": "^9.0.1",
+        "laravel-vite-plugin": "^2.0.0",
+        "tailwindcss": "^4.0.0",
+        "vite": "^7.0.7"
+    },
+    "name": "asabsoft-smartfactory-erp"
+}
