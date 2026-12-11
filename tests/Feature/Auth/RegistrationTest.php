@@ -47,7 +47,8 @@ class RegistrationTest extends TestCase
         $membership = $this->membershipOf($tenant, $user);
         $this->assertTrue($membership->is_owner);
         $this->assertSame(Membership::STATUS_ACTIVE, $membership->status);
-        $this->assertSame(4, $tenant->roles()->count());
+        // Phase 02: every role template is provisioned (was 4 in Phase 01).
+        $this->assertSame(count(config('erp.role_templates')), $tenant->roles()->count());
         Notification::assertSentTo($user, VerifyEmail::class);
     }
 

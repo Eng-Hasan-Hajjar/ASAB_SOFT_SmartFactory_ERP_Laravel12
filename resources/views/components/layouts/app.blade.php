@@ -2,13 +2,7 @@
 @php
     $tenant = $currentTenant ?? null;
     $user = auth()->user();
-    $nav = $tenant ? [
-        ['route' => 'tenant.dashboard', 'match' => 'tenant.dashboard', 'icon' => 'home', 'label' => __('Dashboard'), 'can' => 'dashboard.view'],
-        ['route' => 'tenant.members.index', 'match' => 'tenant.members.*', 'icon' => 'users', 'label' => __('Members'), 'can' => 'members.view'],
-        ['route' => 'tenant.roles.index', 'match' => 'tenant.roles.*', 'icon' => 'shield', 'label' => __('Roles & permissions'), 'can' => 'roles.view'],
-        ['route' => 'tenant.settings.edit', 'match' => 'tenant.settings.*', 'icon' => 'cog', 'label' => __('Factory settings'), 'can' => 'settings.view'],
-        ['route' => 'tenant.audit.index', 'match' => 'tenant.audit.*', 'icon' => 'clipboard', 'label' => __('Audit log'), 'can' => 'audit.view'],
-    ] : [];
+    $navGroups = \App\Support\Navigation::groups($tenant, $user);
     $otherTenants = $user ? $user->activeMemberships()->with('tenant')->get()->pluck('tenant') : collect();
 @endphp
 <!DOCTYPE html>
@@ -55,22 +49,48 @@
         </div>
     @endif
 
-    <nav class="flex-1 space-y-1 overflow-y-auto p-4">
-        @foreach ($nav as $item)
-            @can($item['can'])
-                @php $active = request()->routeIs($item['match']); @endphp
-                <a href="{{ route($item['route']) }}" @if($active) aria-current="page" @endif
-                   class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ $active ? 'bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
-                    <x-icon :name="$item['icon']" class="size-5 shrink-0" />
-                    {{ $item['label'] }}
-                </a>
-            @endcan
+    <nav class="flex-1 overflow-y-auto p-4" aria-label="{{ __('Main navigation') }}">
+        @foreach ($navGroups as $group)
+            <div class="mb-4" data-test="nav-group">
+                <div class="mb-1 px-3 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">{{ $group['label'] }}</div>
+                <ul class="space-y-0.5">
+                    @foreach ($group['items'] as $item)
+                        <li>
+                            @if ($item['licensed'])
+                                <a href="{{ route($item['route']) }}" @if($item['active']) aria-current="page" @endif
+                                   class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ $item['active'] ? 'bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                                    <x-icon :name="$item['icon']" class="size-5 shrink-0" /> {{ $item['label'] }}
+                                </a>
+                            @else
+                                <span class="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 dark:text-slate-500" title="{{ __('Not included in your licence') }}" data-test="nav-locked">
+                                    <x-icon name="lock" class="size-5 shrink-0" /> {{ $item['label'] }}
+                                </span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         @endforeach
 
+        @if ($tenant)
+            <div class="mb-4" x-data="{ open: false }">
+                <button type="button" @click="open = !open" :aria-expanded="open" class="flex w-full items-center justify-between px-3 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                    {{ __('Not available yet') }} <x-icon name="chevron-up-down" class="size-3" />
+                </button>
+                <ul x-show="open" x-cloak class="mt-1 space-y-0.5">
+                    @foreach (\App\Support\Navigation::upcoming() as $m)
+                        <li class="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-xs text-slate-400 dark:text-slate-500" aria-disabled="true">
+                            <span>{{ $m['label'] }}</span><span class="shrink-0">{{ __('Phase :n', ['n' => $m['phase']]) }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         @if ($user?->isPlatformAdmin())
-            <div class="pt-4 pb-1 ps-3 text-xs font-semibold tracking-wide text-slate-400 uppercase">{{ __('ASAB SOFT platform') }}</div>
+            <div class="pt-2 pb-1 ps-3 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">{{ __('ASAB SOFT platform') }}</div>
             <a href="{{ route('platform.tenants.index') }}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('platform.*') ? 'bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
-                <x-icon name="building" class="size-5" /> {{ __('Factories') }}
+                <x-icon name="building" class="size-5" /> {{ __('Factories & licences') }}
             </a>
         @endif
     </nav>
@@ -107,6 +127,7 @@
 
     <main id="main" class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
         <x-flash />
+        <x-toast />
         {{ $slot }}
     </main>
 </div>

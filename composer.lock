@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0f78d6044d3a8b51725e1c4984038598",
+    "content-hash": "14c463924ce0e8bc6e0bf609397af29d",
     "packages": [
         {
             "name": "brick/math",
@@ -5478,11 +5478,11 @@
         },
         {
             "name": "laravel/pint",
-            "version": "v1.32.3",
+            "version": "v1.30.4",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/pint/zipball/e58728551206dde42514ace33bbc477f276d765b",
-                "reference": "e58728551206dde42514ace33bbc477f276d765b",
+                "url": "https://api.github.com/repos/laravel/pint/zipball/dc886481321080f4de75b02681e670a8894de285",
+                "reference": "dc886481321080f4de75b02681e670a8894de285",
                 "shasum": ""
             },
             "require": {
@@ -5490,19 +5490,19 @@
                 "ext-mbstring": "*",
                 "ext-tokenizer": "*",
                 "ext-xml": "*",
-                "php": "^8.3.0"
+                "php": "^8.2.0"
             },
             "require-dev": {
-                "composer/semver": "^3.6.0",
-                "friendsofphp/php-cs-fixer": "^3.95.30",
-                "illuminate/view": "^13.42.0",
-                "larastan/larastan": "^3.15.0",
-                "laravel-zero/framework": "^13.0.0",
-                "laravel/agent-detector": "^2.0.5",
-                "laravel/prompts": "^0.3.27",
-                "mockery/mockery": "^1.6.15",
-                "nunomaduro/termwind": "^2.4.1",
-                "pestphp/pest": "^4.7.8"
+                "composer/semver": "^3.4.4",
+                "friendsofphp/php-cs-fixer": "^3.95.18",
+                "illuminate/view": "^12.65.0",
+                "larastan/larastan": "^3.10.0",
+                "laravel-zero/framework": "^12.1.0",
+                "laravel/agent-detector": "^2.0.2",
+                "laravel/prompts": "^0.3.22",
+                "mockery/mockery": "^1.6.12",
+                "nunomaduro/termwind": "^2.4.0",
+                "pestphp/pest": "^3.8.7"
             },
             "bin": [
                 "builds/pint"
@@ -5547,7 +5547,7 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/pint.git",
-                "reference": "e58728551206dde42514ace33bbc477f276d765b"
+                "reference": "dc886481321080f4de75b02681e670a8894de285"
             }
         },
         {
@@ -7357,5 +7357,8 @@
         "php": "^8.2"
     },
     "platform-dev": [],
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.6.0",
+    "platform-overrides": {
+        "php": "8.2.0"
+    }
 }

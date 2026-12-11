@@ -23,7 +23,7 @@ class TranslationCoverageTest extends TestCase
                 preg_match_all("/(?:__|trans_choice)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/", file_get_contents($file), $m);
                 foreach ($m[1] as $key) {
                     $key = stripslashes($key);
-                    if (str_ends_with($key, '.')) {
+                    if (preg_match('/^[a-z_.]+\.$/', $key)) {
                         continue; // dynamic key prefix such as 'industry.'.$value
                     }
                     if (preg_match('/^[a-z_]+\.[a-z_.]+$/', $key)) {

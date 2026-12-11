@@ -93,6 +93,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
         Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
+
+        // Phase 02 modules (organization, HR, attendance, leaves, correspondence).
+        require __DIR__.'/erp.php';
     });
 
     // ---- ASAB SOFT platform operators --------------------------------
@@ -103,5 +106,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/tenants/{platformTenant}/edit', [PlatformTenantController::class, 'edit'])->name('tenants.edit');
         Route::put('/tenants/{platformTenant}', [PlatformTenantController::class, 'update'])->name('tenants.update');
         Route::patch('/tenants/{platformTenant}/status', [PlatformTenantController::class, 'status'])->name('tenants.status');
+        // Phase 02 — licensing
+        Route::get('/tenants/{platformTenant}', [PlatformTenantController::class, 'show'])->name('tenants.show');
+        Route::post('/tenants/{platformTenant}/renew', [PlatformTenantController::class, 'renew'])->name('tenants.renew');
     });
 });

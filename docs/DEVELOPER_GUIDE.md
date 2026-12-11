@@ -51,11 +51,27 @@ Model: `use BelongsToTenant, Auditable;` — add an isolation test (404 cross-te
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 php artisan migrate --force
-php artisan db:seed --force            # syncs permission catalog; demo data skipped in production
+php artisan db:seed --force            # syncs permission catalog + role templates; demo data skipped in production
+php artisan erp:sync-role-templates    # (same sync, without seeding) — safe to repeat
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 Production `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_ENCRYPT=true`, real SMTP, `ERP_ALLOW_REGISTRATION` as required, HTTPS (HSTS header is sent on secure requests).
 After adding new permissions in a release, run `php artisan db:seed --force` (idempotent) so the `permissions` table is synced.
 Queue worker (for future mail/jobs): `php artisan queue:work --tries=3`.
 
-> Note: new permission keys are granted automatically to owners (implicit), but existing factories' `admin` roles keep their stored permission set. When a later phase adds permissions, ship a migration or command that grants them to the intended existing roles.
+> Since Phase 02 this is handled by `RoleTemplateSynchronizer` (`php artisan erp:sync-role-templates`): new template roles are created, and existing roles receive only template permissions that were **never offered before** (tracked in `tenant_permission_rollouts`) and that are **not** in `erp.sensitive_permissions`. A permission a factory removed is never re-added.
+
+Scheduler (licence expiry): `* * * * * php /path/artisan schedule:run >> /dev/null 2>&1`.
+
+## 7. Phase 02 conventions
+
+- **Modules & licensing.** Each licensed module is a key in `config/erp.php → modules` mapping to permission groups. Wrap routes in `->middleware('module:<key>')`; `Gate::before` also denies any permission whose module the factory is not licensed for. Check `$tenant->hasModule($key)` in views.
+- **Sensitive permissions** (`erp.sensitive_permissions`) are never granted automatically to existing roles; the `admin` template is `*-sensitive`. Add any new permission that exposes salaries, personal files or classified records there.
+- **Lifecycle controllers** use `Concerns\ManagesLifecycle` and the `$lifecycle` route helper in `routes/erp.php` (index/create/store/show/edit/update/toggle/destroy/restore). Policies extend `TenantResourcePolicy`.
+- **Validation of related ids** always via `Support\TenantRule::exists('table')` — never a bare `exists:` (it would accept ids of other factories). `tenant_id` is never fillable from input.
+- **Hierarchies** use `Concerns\PreventsCycles` (model-level guard + ValidationException).
+- **Files** only through `AttachmentService` (private disk, MIME + extension + blocked-fragment checks, SHA‑256) and `AttachmentController` (policy follows the owning record; contract files also need `salary.view`).
+- **Numbering** through `DocumentSequence::next($key, $prefix)` (row lock; unique per factory/key/period).
+- **Immutable logs:** `TenantLicenseEvent`, `AttendanceCorrection`, `LeaveRequestAction`, `CorrespondenceAction` refuse update/delete.
+- **Morph map:** `employee`, `employment_contract`, `technical_document`, `correspondence` — register new attachable models in `AppServiceProvider`.
+- **Migrations:** never edit a migration already deployed; add a new one. Name foreign keys explicitly (≤ 64 chars for MySQL) and make `down()` driver-aware when dropping FKs (SQLite cannot drop by name).

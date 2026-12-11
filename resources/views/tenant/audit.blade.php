@@ -20,7 +20,12 @@
                                 @if ($log->new_values || $log->old_values)
                                     <details class="text-xs"><summary class="cursor-pointer text-brand-700 dark:text-brand-400">{{ __('Show') }}</summary>
                                         <dl class="mt-2 space-y-1" dir="ltr">
+                                            @php $masked = $sensitive[$log->auditable_type] ?? []; @endphp
                                             @foreach (array_unique(array_merge(array_keys($log->old_values ?? []), array_keys($log->new_values ?? []))) as $field)
+                                                @if (in_array($field, $masked, true))
+                                                    <div><dt class="inline font-semibold">{{ $field }}:</dt> <dd class="inline text-slate-400" data-test="masked">•••• {{ __('(requires salary permission)') }}</dd></div>
+                                                    @continue
+                                                @endif
                                                 <div><dt class="inline font-semibold">{{ $field }}:</dt>
                                                     <dd class="inline"><span class="text-rose-600 line-through">{{ json_encode($log->old_values[$field] ?? null, JSON_UNESCAPED_UNICODE) }}</span> → <span class="text-emerald-700 dark:text-emerald-400">{{ json_encode($log->new_values[$field] ?? null, JSON_UNESCAPED_UNICODE) }}</span></dd></div>
                                             @endforeach

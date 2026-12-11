@@ -89,6 +89,10 @@ class MemberController extends Controller
     public function activate(Membership $member): RedirectResponse
     {
         Gate::authorize('suspend', $member);
+
+        if (! $member->isActive() && $this->context->get()->userLimitReached()) {
+            return back()->withErrors(['general' => __('The licensed user limit (:max) for this factory has been reached.', ['max' => $this->context->get()->max_users])]);
+        }
         $member->update(['status' => Membership::STATUS_ACTIVE]);
 
         return back()->with('status', __('Member reactivated.'));

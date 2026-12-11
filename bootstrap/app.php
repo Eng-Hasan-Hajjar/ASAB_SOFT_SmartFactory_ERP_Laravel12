@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureModuleLicensed;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\ResetTenantContext;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant' => ResolveTenant::class,
             'platform.admin' => EnsurePlatformAdmin::class,
+            'module' => EnsureModuleLicensed::class,
         ]);
 
         // Tenant must be resolved BEFORE implicit route-model binding so

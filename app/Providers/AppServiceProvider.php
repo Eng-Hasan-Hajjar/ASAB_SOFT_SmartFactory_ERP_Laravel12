@@ -2,14 +2,20 @@
 
 namespace App\Providers;
 
+use App\Models\Correspondence;
+use App\Models\Employee;
+use App\Models\EmploymentContract;
+use App\Models\TechnicalDocument;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\PermissionRegistry;
+use App\Services\StaffDirectory;
 use App\Support\AuthEventSubscriber;
 use App\Tenancy\TenantContext;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -25,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         // Scoped: a fresh tenant context per request / queued job.
         $this->app->scoped(TenantContext::class);
         $this->app->singleton(PermissionRegistry::class);
+        $this->app->scoped(StaffDirectory::class);
     }
 
     public function boot(): void
@@ -43,8 +50,25 @@ class AppServiceProvider extends ServiceProvider
                 return null;
             }
 
-            return (bool) $this->app->make(TenantContext::class)->membershipFor($user)?->hasPermission($ability);
+            $context = $this->app->make(TenantContext::class);
+
+            // Licensed modules are enforced here (backend), not only in the menu.
+            $module = $this->app->make(PermissionRegistry::class)->moduleOf($ability);
+            if ($module !== null && ! $context->get()?->hasModule($module)) {
+                return false;
+            }
+
+            return (bool) $context->membershipFor($user)?->hasPermission($ability);
         });
+
+        // Stable aliases for polymorphic attachments (Phase 02 models only, so
+        // Phase 01 audit rows that store full class names stay valid).
+        Relation::morphMap([
+            'employee' => Employee::class,
+            'employment_contract' => EmploymentContract::class,
+            'technical_document' => TechnicalDocument::class,
+            'correspondence' => Correspondence::class,
+        ]);
 
         Event::subscribe(AuthEventSubscriber::class);
 

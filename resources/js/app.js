@@ -21,5 +21,21 @@ Alpine.data('themeSwitcher', (initial = 'system') => ({
     },
 }));
 
+/**
+ * Loading state: while a POST/PUT/PATCH/DELETE form submits, its submit
+ * buttons are disabled (prevents double submission) and marked busy.
+ */
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement) || form.method.toLowerCase() === 'get') {
+        return;
+    }
+    form.setAttribute('aria-busy', 'true');
+    form.querySelectorAll('button[type="submit"], button:not([type])').forEach((button) => {
+        button.disabled = true;
+        button.classList.add('is-loading');
+    });
+});
+
 window.Alpine = Alpine;
 Alpine.start();

@@ -33,8 +33,13 @@ class ResolveTenant
             abort(404);
         }
 
+        // Licence / subscription state (trial, active, suspended, expired, inactive).
+        // Blocked factories keep all their data; only access is refused.
         if (! $tenant->isActive()) {
-            abort(403, __('This factory is suspended. Please contact ASAB SOFT support.'));
+            return response()->view('errors.tenant-unavailable', [
+                'tenant' => $tenant,
+                'status' => $tenant->effectiveStatus(),
+            ], 403);
         }
 
         $this->context->set($tenant);

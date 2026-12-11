@@ -59,7 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->memberships()
             ->where('status', Membership::STATUS_ACTIVE)
-            ->whereHas('tenant', fn ($q) => $q->where('status', Tenant::STATUS_ACTIVE));
+            ->whereHas('tenant', fn ($q) => $q->whereIn('status', Tenant::OPERATIONAL));
     }
 
     public function lastTenant(): BelongsTo

@@ -1,4 +1,4 @@
-@props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => null])
+@props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => null, 'hint' => null])
 @php $id = $attributes->get('id', $name); $err = $errors->first($name); $current = (string) old($name, $value); @endphp
 <div {{ $attributes->only('class') }}>
     @if ($label)<label for="{{ $id }}" class="form-label">{{ $label }}</label>@endif
@@ -8,5 +8,6 @@
             <option value="{{ $key }}" @selected($current === (string) $key)>{{ $text }}</option>
         @endforeach
     </select>
+    @if ($hint && ! $err)<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ $hint }}</p>@endif
     @if ($err)<p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $err }}</p>@endif
 </div>

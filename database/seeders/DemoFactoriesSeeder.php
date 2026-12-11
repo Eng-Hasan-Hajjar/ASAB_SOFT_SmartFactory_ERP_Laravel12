@@ -19,7 +19,7 @@ class DemoFactoriesSeeder extends Seeder
 {
     public function run(TenantProvisioner $provisioner, TenantContext $context): void
     {
-        $password = env('ERP_DEMO_PASSWORD') ?: 'Demo@12345';
+        $password = config('erp.demo.password') ?: 'Demo@12345';
         $user = fn (string $email, string $name, string $locale = 'ar') => User::query()->firstOrCreate(
             ['email' => $email],
             ['name' => $name, 'password' => $password, 'locale' => $locale, 'theme' => 'system']

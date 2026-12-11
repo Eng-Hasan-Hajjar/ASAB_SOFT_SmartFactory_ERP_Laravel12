@@ -46,7 +46,7 @@ class PermissionRegistryTest extends TestCase
 
         foreach (config('erp.role_templates') as $template) {
             foreach ($template['permissions'] as $p) {
-                $this->assertTrue($p === '*' || $registry->has($p), $p);
+                $this->assertTrue(in_array($p, ['*', '*-sensitive'], true) || $registry->has($p), $p);
             }
         }
     }

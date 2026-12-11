@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Membership;
-use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
@@ -21,6 +20,7 @@ class TenantProvisioner
         protected TenantContext $context,
         protected PermissionRegistry $permissions,
         protected TenantSettings $settings,
+        protected RoleTemplateSynchronizer $templates,
     ) {}
 
     /**
@@ -35,8 +35,10 @@ class TenantProvisioner
 
             $tenant = Tenant::create($attributes);
 
+            // Template roles + rollout bookkeeping (new factory = full templates).
+            $this->templates->syncTenant($tenant);
+
             $this->context->run($tenant, function () use ($tenant, $owner, $settings) {
-                $this->createRoleTemplates();
 
                 $membership = Membership::create([
                     'user_id' => $owner->getKey(),
@@ -58,25 +60,6 @@ class TenantProvisioner
 
             return $tenant;
         });
-    }
-
-    /** Must be called inside a tenant context. */
-    public function createRoleTemplates(): void
-    {
-        $this->permissions->sync();
-        $permissionIds = Permission::query()->pluck('id', 'key');
-
-        foreach (config('erp.role_templates') as $key => $template) {
-            $role = Role::query()->firstOrCreate(['key' => $key], [
-                'name_ar' => $template['name_ar'],
-                'name_en' => $template['name_en'],
-                'is_system' => $template['system'],
-            ]);
-
-            $ids = collect($this->permissions->expand($template['permissions']))
-                ->map(fn ($k) => $permissionIds[$k] ?? null)->filter()->values()->all();
-            $role->permissions()->sync($ids);
-        }
     }
 
     public function uniqueSlug(string $source): string

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\StaffDirectory;
 use App\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -29,6 +30,7 @@ class ResetTenantContext
     protected function reset(): void
     {
         app(TenantContext::class)->forget();
+        app(StaffDirectory::class)->flush();
         URL::defaults(['tenant' => null]);
         view()->share(['currentTenant' => null, 'currentMembership' => null]);
     }

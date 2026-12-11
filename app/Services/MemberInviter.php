@@ -24,6 +24,11 @@ class MemberInviter
         $email = Str::lower(trim($email));
 
         [$membership, $isNewUser] = DB::transaction(function () use ($tenant, $email, $name, $roleIds, $jobTitle, $invitedBy) {
+            // Licence seat limit is enforced on the server.
+            if ($tenant->userLimitReached()) {
+                throw ValidationException::withMessages(['email' => __('The licensed user limit (:max) for this factory has been reached.', ['max' => $tenant->max_users])]);
+            }
+
             $user = User::query()->where('email', $email)->first();
             $isNewUser = false;
 

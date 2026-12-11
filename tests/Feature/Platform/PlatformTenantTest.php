@@ -54,7 +54,8 @@ class PlatformTenantTest extends TestCase
         $tenant = $this->createFactory();
         $owner = $this->ownerOf($tenant);
 
-        $this->actingAs($admin)->patch("/platform/tenants/{$tenant->slug}/status", ['status' => 'suspended'])->assertRedirect();
+        // Phase 02: a reason is mandatory when suspending.
+        $this->actingAs($admin)->patch("/platform/tenants/{$tenant->slug}/status", ['status' => 'suspended', 'reason' => 'Unpaid invoice'])->assertRedirect();
         $this->assertSame('suspended', $tenant->fresh()->status);
         $this->actingAs($owner)->get($this->factoryUrl($tenant))->assertForbidden();
 

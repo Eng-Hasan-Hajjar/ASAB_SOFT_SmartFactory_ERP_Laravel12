@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\EmploymentContract;
+use App\Models\SalaryComponent;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +29,14 @@ class AuditLogController extends Controller
             ->latest('id')
             ->paginate(30)->withQueryString();
 
-        return view('tenant.audit', compact('logs', 'event'));
+        // Salary figures in the trail stay hidden from users without salary.view.
+        $sensitive = [];
+        if (! Gate::allows('salary.view')) {
+            foreach ([EmploymentContract::class, SalaryComponent::class] as $class) {
+                $sensitive[(new $class)->getMorphClass()] = (new $class)->auditSensitive;
+            }
+        }
+
+        return view('tenant.audit', compact('logs', 'event', 'sensitive'));
     }
 }

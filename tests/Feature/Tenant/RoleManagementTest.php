@@ -75,7 +75,9 @@ class RoleManagementTest extends TestCase
         $this->assertEqualsCanonicalizing(['dashboard.view', 'audit.view'], $role->permissions()->pluck('key')->all());
         $this->assertSame('Read only', $role->fresh()->name_en);
         $log = AuditLog::where('event', 'role.permissions_changed')->latest('id')->firstOrFail();
-        $this->assertSame(['dashboard.view'], $log->old_values['permissions']);
+        // Phase 02: the viewer template also carries self-service permissions.
+        $this->assertContains('dashboard.view', $log->old_values['permissions']);
+        $this->assertNotContains('audit.view', $log->old_values['permissions']);
     }
 
     public function test_role_key_cannot_be_changed(): void
